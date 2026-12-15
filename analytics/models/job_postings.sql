@@ -1,4 +1,4 @@
-
+{{ config(materialized="view") }}
 
 -- all job postings, minus scraper error rows (data quality done properly in Advanced)
 SELECT
@@ -11,5 +11,5 @@ SELECT
     job_work_from_home,
     search_date,
     search_term
-FROM '../data/raw/raw_job_postings_*.parquet'
+FROM {{ source('raw', 'job_postings') }} -- read_parquet('../data/raw/raw_job_postings_*.parquet')
 WHERE error IS NULL
