@@ -6,7 +6,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'project_1/**'
+      - 'analytics/**'
       - '.github/workflows/dbt_build.yml'
   schedule:
     - cron: '17 6 * * 1'    # Mondays — the pipeline runs while you sleep
@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: project_1
+        working-directory: analytics
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
