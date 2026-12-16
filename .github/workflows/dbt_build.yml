@@ -1,6 +1,3 @@
-# Monorepo adaptation of project_1's workflow (students run the copy in
-# project_1/.github/ from their own repo root). Same steps, same zero-secrets
-# design — only the working directories differ.
 name: dbt build & publish
 on:
   push:
@@ -16,21 +13,15 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: analytics
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
       - run: uv sync
       - run: uv run python scripts/download_data.py
-      - run: uv run dbt build --profiles-dir ../ci
-        working-directory: project_1/analytics
-      # Monorepo-only (not in the student copy): store job_postings as a table in
-      # the published warehouse, so a remote ATTACH can query it. The model stays
-      # a view in the course code. duckdb pinned to the version this was tested on.
+      - run: uv run --directory .. dbt build --profiles-dir ../ci
+        working-directory: analytics
       - run: |
-          uv run --with duckdb==1.5.5 python - <<'PY'
+          uv run --directory .. --with duckdb==1.5.5 python - <<'PY'
           import duckdb
           con = duckdb.connect('../data/prod.duckdb')
           con.execute('CREATE TABLE job_postings__tbl AS SELECT * FROM job_postings')
@@ -38,7 +29,7 @@ jobs:
           con.execute('ALTER TABLE job_postings__tbl RENAME TO job_postings')
           con.close()
           PY
-        working-directory: project_1/analytics
+        working-directory: analytics
       - run: |
           gh release create warehouse --notes "Warehouse — auto-built by dbt" || true
           gh release upload warehouse data/prod.duckdb --clobber
