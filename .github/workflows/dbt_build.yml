@@ -23,7 +23,7 @@ jobs:
       - run: |
           uv run --directory .. --with duckdb==1.5.5 python - <<'PY'
           import duckdb
-          con = duckdb.connect('../data/prod.duckdb')
+          con = duckdb.connect('data/prod.duckdb')
           con.execute('CREATE TABLE job_postings__tbl AS SELECT * FROM job_postings')
           con.execute('DROP VIEW job_postings')
           con.execute('ALTER TABLE job_postings__tbl RENAME TO job_postings')
